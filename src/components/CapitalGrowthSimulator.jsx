@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, ReferenceLine, ReferenceDot } from "recharts";
+import MonthlyTracker from "./MonthlyTracker";
 
 // Simple native range slider component (no external dependencies)
 function RangeSlider({ min, max, step, value, onChange }) {
@@ -127,6 +128,9 @@ export default function CapitalGrowthSimulator() {
       <p className="text-center mt-3 text-sm text-gray-900">
         All inputs are in today's shekels. The green line shows your capital in real purchasing power over time, accounting for inflation. The purple dashed line indicates the self-sustaining capital level in real terms.
       </p>
+
+      {/* Monthly Tracker Section */}
+      <MonthlyTracker monthlyExpenses={params.monthlyExpenses} />
     </div>
   );
 }

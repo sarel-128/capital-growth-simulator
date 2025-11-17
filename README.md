@@ -4,11 +4,20 @@ A React-based financial planning tool that simulates capital growth over time, a
 
 ## Features
 
+### Long-Term Trajectory (Years)
 - **Interactive Sliders**: Adjust all parameters in real-time with intuitive range sliders
 - **Inflation-Adjusted**: All projections show real purchasing power, not nominal values
 - **Self-Sustaining Capital Line**: Visual indicator of the capital level needed to maintain your lifestyle indefinitely
 - **Responsive Charts**: Beautiful, interactive charts powered by Recharts
 - **No External UI Dependencies**: Uses native HTML5 range inputs for maximum portability
+
+### Monthly Cash Flow Tracker (NEW!)
+- **Transaction Upload**: Upload CSV files with your actual income and expenses
+- **Manual Entry**: Add transactions one by one with date, amount, and description
+- **Real-time Tracking**: See your actual balance trajectory throughout the month
+- **Target Comparison**: Compare your spending against your monthly budget target
+- **End-of-Month Prediction**: AI-powered prediction based on your spending patterns
+- **Visual Alerts**: Get visual feedback if you're on track or over budget
 
 ## Parameters
 
@@ -76,6 +85,25 @@ The simulator uses the following financial model:
 4. **Self-Sustaining Capital**: Calculated as: `(Annual Expenses) / ((Return Rate - Inflation) × (1 - Tax Rate))`
 
 This gives you a realistic view of whether your capital can sustain your lifestyle over time.
+
+### Monthly Tracker
+
+The monthly tracker uses your actual transactions to:
+
+1. **Calculate Daily Balance**: Shows your cumulative balance as transactions occur
+2. **Compare to Target**: The target assumes linear spending of your monthly budget
+3. **Predict Month-End**: Uses your average daily flow to predict where you'll end up
+4. **Alert Status**: Green = on track, Red = over budget
+
+Upload format (CSV):
+```
+date,amount,description
+2025-11-01,50000,Salary
+2025-11-05,-1200,Groceries
+2025-11-10,-450,Restaurant
+```
+
+**Note**: Positive amounts = income, Negative amounts = expenses
 
 ## Technology Stack
 
