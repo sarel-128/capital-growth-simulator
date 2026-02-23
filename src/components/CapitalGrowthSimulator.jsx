@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, ReferenceLine, ReferenceDot } from "recharts";
+import { LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, ReferenceLine, ReferenceDot, Legend } from "recharts";
 import MonthlyTracker from "./MonthlyTracker";
 
 // Simple native range slider component (no external dependencies)
@@ -20,7 +20,10 @@ function RangeSlider({ min, max, step, value, onChange }) {
   );
 }
 
+// --- New State for Projected Monthly Expense ---
 export default function CapitalGrowthSimulator() {
+  const [projectedMonthlyExpense, setProjectedMonthlyExpense] = useState(null);
+  
   const [params, setParams] = useState({
     monthlyExpenses: 8000,
     returnRate: 5,
@@ -35,13 +38,13 @@ export default function CapitalGrowthSimulator() {
     setParams({ ...params, [key]: Math.max(0, value) });
   };
 
-  const computeData = () => {
-    const { monthlyExpenses, returnRate, taxRate, inflation, startingCapital, monthlyIncome, years } = params;
+  const computeData = (currentMonthlyExpenses) => {
+    const { returnRate, taxRate, inflation, startingCapital, monthlyIncome, years } = params;
     const r = returnRate / 100;
     const t = taxRate / 100;
     const pi = inflation / 100;
     let capital = startingCapital;
-    const annualExpenses = monthlyExpenses * 12;
+    const annualExpenses = currentMonthlyExpenses * 12;
     const annualIncome = monthlyIncome * 12;
     const data = [];
 
@@ -63,7 +66,7 @@ export default function CapitalGrowthSimulator() {
     }
 
     // Calculate the self-sustaining capital (in real terms)
-    const sustainingCapital = (monthlyExpenses * 12) / ((r - pi) * (1 - t));
+    const sustainingCapital = (currentMonthlyExpenses * 12) / ((r - pi) * (1 - t));
 
     // Find first year where real capital crosses the self-sustaining line
     let crossPoint = null;
@@ -77,7 +80,19 @@ export default function CapitalGrowthSimulator() {
     return { data, sustainingCapital, crossPoint };
   };
 
-  const { data, sustainingCapital, crossPoint } = computeData();
+  const { data, sustainingCapital, crossPoint } = computeData(params.monthlyExpenses);
+  const { data: actualData } = projectedMonthlyExpense ? computeData(projectedMonthlyExpense) : { data: null };
+
+  // Merge data for chart - combine target and actual data by year
+  const chartData = data.map(item => {
+    const actualItem = actualData ? actualData.find(a => a.year === item.year) : null;
+    return {
+      year: item.year,
+      capital: item.capital,
+      actualCapital: actualItem ? actualItem.capital : null
+    };
+  });
+
 
   const sliders = [
     { key: "monthlyExpenses", label: "Average Monthly Expenses (₪, today)", min: 0, max: 50000, step: 500 },
@@ -112,13 +127,18 @@ export default function CapitalGrowthSimulator() {
       </div>
 
       <div className="h-64 w-full">
+        <h3 className="text-lg font-semibold text-center text-gray-800 mb-2">Target vs. Actual Projection</h3>
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={data}>
+          <LineChart data={chartData}>
             <CartesianGrid strokeDasharray="3 3" stroke="#ccc" />
             <XAxis dataKey="year" label={{ value: "Year", position: "insideBottom", offset: -5, fill: '#333' }} />
             <YAxis tickFormatter={(v) => `₪${(v / 1000).toFixed(0)}k`} tick={{ fill: '#333' }} />
             <Tooltip formatter={(v) => `₪${parseFloat(v).toLocaleString()}`} contentStyle={{ backgroundColor: '#fff', borderColor: '#333', color: '#000' }} />
-            <Line type="monotone" dataKey="capital" stroke="#006400" strokeWidth={2} dot={false} />
+            <Legend />
+            <Line type="monotone" dataKey="capital" name="Target Growth" stroke="#800080" strokeWidth={2} dot={false} />
+            {actualData && (
+              <Line type="monotone" dataKey="actualCapital" name="Actual Growth" stroke="#006400" strokeWidth={2} dot={false} />
+            )}
             <ReferenceLine y={sustainingCapital} stroke="#800080" strokeWidth={2} strokeDasharray="5 5" label={{ value: `Self-sustaining Capital`, position: 'insideTop', fill:'#800080' }} />
             {crossPoint && <ReferenceDot x={crossPoint.x} y={crossPoint.y} r={6} fill="#800080" stroke="#800080" />}
           </LineChart>
@@ -126,11 +146,11 @@ export default function CapitalGrowthSimulator() {
       </div>
 
       <p className="text-center mt-3 text-sm text-gray-900">
-        All inputs are in today's shekels. The green line shows your capital in real purchasing power over time, accounting for inflation. The purple dashed line indicates the self-sustaining capital level in real terms.
+        The chart above shows your long-term capital growth. The purple "Target" line uses the slider value, while the green "Actual" line uses the projected outcome from the monthly tracker below.
       </p>
 
       {/* Monthly Tracker Section */}
-      <MonthlyTracker monthlyExpenses={params.monthlyExpenses} />
+      <MonthlyTracker monthlyExpenses={params.monthlyExpenses} onProjectionUpdate={setProjectedMonthlyExpense} />
     </div>
   );
 }

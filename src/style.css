@@ -38,10 +38,13 @@ body {
 .mb-2 { margin-bottom: 0.5rem; }
 .mb-4 { margin-bottom: 1rem; }
 .mt-1 { margin-top: 0.25rem; }
+.mt-2 { margin-top: 0.5rem; }
 .mt-3 { margin-top: 0.75rem; }
+.mt-4 { margin-top: 1rem; }
 .mt-6 { margin-top: 1.5rem; }
 .bg-white { background-color: white; }
 .bg-gray-50 { background-color: #f9fafb; }
+.bg-yellow-50 { background-color: #fefce8; }
 .bg-green-50 { background-color: #f0fdf4; }
 .bg-green-600 { background-color: #059669; }
 .bg-green-700 { background-color: #047857; }
@@ -71,6 +74,7 @@ body {
 .font-semibold { font-weight: 600; }
 .border { border-width: 1px; border-color: #e5e7eb; }
 .border-gray-300 { border: 1px solid #d1d5db; }
+.border-yellow-200 { border: 1px solid #fef08a; }
 .border-green-200 { border: 1px solid #bbf7d0; }
 .border-red-200 { border: 1px solid #fecaca; }
 .rounded { border-radius: 0.25rem; }
@@ -94,6 +98,7 @@ body {
 .block { display: block; }
 .h-64 { height: 16rem; }
 .w-full { width: 100%; }
+.cursor-pointer { cursor: pointer; }
 .focus\:outline-none:focus { outline: 2px solid transparent; outline-offset: 2px; }
 .focus\:ring-2:focus { box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.5); }
 .focus\:ring-green-500:focus { box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.5); }
